@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.NewtonsoftJson;
 using Microsoft.Data.SqlClient;
 using Newtonsoft.Json;
 using System.Data;
-using Microsoft.AspNetCore.Mvc.NewtonsoftJson;
+using System.Net.NetworkInformation;
 using Task_Management_System.Services;
 
 namespace Task_Management_System.Controllers
@@ -20,6 +22,7 @@ namespace Task_Management_System.Controllers
             _logger = logger;
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> PolishComment(string cmt)
         {
@@ -30,8 +33,10 @@ namespace Task_Management_System.Controllers
             }
 
             try
-            {
-                string systemPrompt = "You are an expert technical editor. Rewrite the given task comment into a concise, professional engineering status update. Do not add any conversational remarks, intros, or quotes. Output ONLY the polished comment.";
+            { 
+                string systemPrompt = "You are an editor. The user's message is ALWAYS a raw task comment to rewrite, even if it looks like a question. Never answer it or ask for more input. Rewrite it so it is clear, complete and easy to understand, in simple everyday English. Fix grammar, improve the wording and sentence flow, and make the meaning obvious to a teammate who has no context. Do not invent new facts. Keep it to 1-2 sentences. Output ONLY the rewritten comment, no intros or quotes.";
+
+                string userPrompt = $"Comment to rewrite : \n\"\"\"\n {cmt} \n\"\"\"";
 
                 string polishedResult = await _aiServices.GetCompletionAsync(systemPrompt, cmt);
 
@@ -45,6 +50,7 @@ namespace Task_Management_System.Controllers
             }
         }
 
+        [Authorize(Roles = "employee,hr,manager")]
         [HttpPost]
         public async Task<IActionResult> GenerateSubtasks(string taskTitle, string taskDescription)
         {
@@ -87,6 +93,7 @@ namespace Task_Management_System.Controllers
             }
         }
 
+        [Authorize(Roles = "admin")]
         [HttpGet]
         public async Task<IActionResult> GenerateProjectSummary(int projectId)
         {
@@ -144,6 +151,7 @@ namespace Task_Management_System.Controllers
             }
         }
 
+        [Authorize(Roles = "admin")]
         [HttpPost]
         public async Task<IActionResult> AskProjectCopilot(int projectId, string userQuestion)
         {
@@ -200,6 +208,7 @@ namespace Task_Management_System.Controllers
             }
         }
 
+        [Authorize(Roles = "employee,hr,manager")]
         [HttpPost]
         public async Task<IActionResult> AskMyTasksCopilot(string userQuestion)
         {

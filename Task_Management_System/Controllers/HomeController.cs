@@ -1,6 +1,7 @@
 using EmailValidation;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using System.Data;
@@ -11,6 +12,7 @@ using Task_Management_System.Services;
 
 namespace Task_Management_System.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly IDBLayer db;
@@ -23,21 +25,25 @@ namespace Task_Management_System.Controllers
             _logger = logger;
         }
 
+        [AllowAnonymous]
         public IActionResult Index()
-        {
+        { 
             return View();
         }
 
+        [AllowAnonymous]
         public IActionResult AccessDeniedPage()
         {
             return View();
         }
 
+        [AllowAnonymous]
         public IActionResult SignUp()
         {
             return View();
         }
 
+        [AllowAnonymous]
         [HttpPost]
         public async Task<IActionResult> SignUp(SignUpModel s)
         {
@@ -144,19 +150,21 @@ namespace Task_Management_System.Controllers
             }
         }
 
+        [AllowAnonymous]
         public ActionResult Login()
         {
             return View();
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<ActionResult> Login(LoginModel l)
         {
             try
             {
                 SqlParameter msg = new SqlParameter("@msg", SqlDbType.NVarChar, 255)
                 {
-                    Direction = ParameterDirection.Output
+                    Direction = ParameterDirection.Output   
                 };
 
                 DataTable dt = await db.TableAsync("sp_Users", new SqlParameter[]
@@ -357,6 +365,7 @@ namespace Task_Management_System.Controllers
 
         }
 
+        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
